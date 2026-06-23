@@ -25,7 +25,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<bool> DeleteUsuario(Usuario usuario)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"DELETE FROM usuarios WHERE id=@Id";
 
@@ -36,7 +36,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<Usuario> FindById(int id)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"SELECT * FROM usuarios WHERE id=@Id";
 
@@ -45,7 +45,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<Usuario> Auth(string user, string password)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = "SELECT * FROM usuarios WHERE correo = @Uid AND contrasena = @Pwd";
 
@@ -59,7 +59,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<IEnumerable<Usuario>> GetAllUsuarios()
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"SELECT * FROM usuarios";
 
@@ -68,7 +68,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<bool> InsertUsuario(Usuario user)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"INSERT INTO usuarios 
                             (nombre, ap_paterno, ap_materno, correo, contrasena, fecha_registro, fecha_modificacion, 
@@ -97,7 +97,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<bool> UpdateUsuario(Usuario user)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"UPDATE usuarios 
                         SET

@@ -222,6 +222,7 @@ export class ActividadesPage implements OnInit {
         }
       },
       error: (err) => {
+        console.error("getTorres error:", err);
         this.presentAlert("Error Exception","","Ocurrió un error al obetener el catálogo de torres de atención");
       },
       complete: () => {
@@ -260,8 +261,8 @@ export class ActividadesPage implements OnInit {
             }
           },
           error: (err) => {
+            console.error("Insert actividad error:", err);
             this.presentAlert("Error Exception","","Hubo un error desconocido. Favor de consultar a su administrador");
-            console.log(err);
           },
           complete: () => {
             this.Limpiar();
@@ -304,6 +305,7 @@ export class ActividadesPage implements OnInit {
               }
             },
             error: (err) => {
+              console.error("Update actividad error:", err);
               this.presentAlert("Exception Error","","Hubo un error desconocido. Si los problemas persisten consulte a su administrador");
             },
             complete: () => {
@@ -499,6 +501,7 @@ export class ActividadesPage implements OnInit {
         }
       },
       error: (err) => {
+        console.error("Delete actividad error:", err);
         this.presentAlert("Error Exception","Error desconocido","Hubo un error. Si persisten los problemas contacte a su administrador");
       },
       complete: () => {

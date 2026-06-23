@@ -43,40 +43,78 @@ namespace timetrakin.net.Controllers
 
         public ActionResult cambiar_estatus(int id_mov,int estatus)
         {
-            int id_user = Int16.Parse(Session["id"].ToString());
-
-           var result= new Bussines.movimiento().cambiar_estatus(id_mov,id_user, estatus);
-            if (result.id!=0)
+            if (Session["id"] == null)
             {
-                return Json(true);
+                return RedirectToAction("Index", "Acount");
             }
-            else { return Json(false); }
-          
+
+            try
+            {
+                int id_user = Int16.Parse(Session["id"].ToString());
+
+                var result= new Bussines.movimiento().cambiar_estatus(id_mov,id_user, estatus);
+                if (result.id!=0)
+                {
+                    return Json(true);
+                }
+                else { return Json(false); }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error in cambiar_estatus: {ex.Message}");
+                return Json(new { success = false, error = ex.Message });
+            }
         }
 
         public ActionResult registraMovimiento(movimientos mov)
         {
-            mov.id_usuario = Int16.Parse(Session["id"].ToString());
-
-            mov.fecha_registro_real = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");            
-
-            var resul = new Bussines.movimiento().registraMovimiento(mov);
-            if (resul.id!=0)
+            if (Session["id"] == null)
             {
-                return Json(true);
+                return RedirectToAction("Index", "Acount");
             }
-            else
+
+            try
             {
-                return Json(false);
+                mov.id_usuario = Int16.Parse(Session["id"].ToString());
+
+                mov.fecha_registro_real = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");            
+
+                var resul = new Bussines.movimiento().registraMovimiento(mov);
+                if (resul.id!=0)
+                {
+                    return Json(true);
+                }
+                else
+                {
+                    return Json(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error in registraMovimiento: {ex.Message}");
+                return Json(new { success = false, error = ex.Message });
             }
         }
 
         public ActionResult paginaMovimientos(int pageIndex, int pageSize)
         {
-            int id_usuario = Int16.Parse(Session["id"].ToString());
-            var result = new Bussines.movimiento().paginaMovient(pageIndex, pageSize, id_usuario);
+            if (Session["id"] == null)
+            {
+                return RedirectToAction("Index", "Acount");
+            }
+
+            try
+            {
+                int id_usuario = Int16.Parse(Session["id"].ToString());
+                var result = new Bussines.movimiento().paginaMovient(pageIndex, pageSize, id_usuario);
        
-            return Json(result);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error in paginaMovimientos: {ex.Message}");
+                return Json(new { success = false, error = ex.Message });
+            }
         }
 
         public ActionResult historialmovimientos()
@@ -102,36 +140,44 @@ namespace timetrakin.net.Controllers
         {
             if (Session["id"] != null)
             {
-                int id_usuario = 0;
-                string ordena_usuarios = "";
-                int idPerfil = int.Parse(Session["id_perfil"].ToString());
-                if (idPerfil==1|| idPerfil==2)
+                try
                 {
-                    if (trabajador==0)
+                    int id_usuario = 0;
+                    string ordena_usuarios = "";
+                    int idPerfil = int.Parse(Session["id_perfil"].ToString());
+                    if (idPerfil==1|| idPerfil==2)
                     {
-                        id_usuario = Int16.Parse(Session["id"].ToString());
-                        var user_existentes = new Bussines.administracion().getUsuarios();
-                        ordena_usuarios = user_existentes[0].id.ToString();
-                        foreach (var item in user_existentes)
+                        if (trabajador==0)
                         {
-                            ordena_usuarios += ","+item.id;
+                            id_usuario = Int16.Parse(Session["id"].ToString());
+                            var user_existentes = new Bussines.administracion().getUsuarios();
+                            ordena_usuarios = user_existentes[0].id.ToString();
+                            foreach (var item in user_existentes)
+                            {
+                                ordena_usuarios += ","+item.id;
+                            }
                         }
+                        else
+                        {
+                            id_usuario = trabajador;
+                            ordena_usuarios += trabajador;
+                        }
+                   
                     }
                     else
                     {
-                        id_usuario = trabajador;
-                        ordena_usuarios += trabajador;
+                        id_usuario = Int16.Parse(Session["id"].ToString());
+                        ordena_usuarios += id_usuario;
                     }
-                   
-                }
-                else
-                {
-                     id_usuario = Int16.Parse(Session["id"].ToString());
-                    ordena_usuarios += id_usuario;
-                }
               
-                var result = new Bussines.movimiento().buscarMovimientos(ordena_usuarios, fecha1,fecha2, proyect, idPerfil);
-                return Json(result);
+                    var result = new Bussines.movimiento().buscarMovimientos(ordena_usuarios, fecha1,fecha2, proyect, idPerfil);
+                    return Json(result);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Error in buscarMovimientos: {ex.Message}");
+                    return Json(new { success = false, error = ex.Message });
+                }
             }
             else
             {
@@ -314,17 +360,22 @@ namespace timetrakin.net.Controllers
 
         public ActionResult eliminar_registro(movimientos mov)
         {
-            var existe = new Bussines.movimiento().get_movimiento(mov.id);
-            bool status = false;
-            if (existe!=null) {
-                //if (existe.fecha_registro.Date==DateTime.Now.Date)
-                //{                    
-                //}
-                existe.id_cat_estatus = 3;
-                new Bussines.movimiento().eliminaMovimiento(existe);
-                status = true;
+            try
+            {
+                var existe = new Bussines.movimiento().get_movimiento(mov.id);
+                bool status = false;
+                if (existe!=null) {
+                    existe.id_cat_estatus = 3;
+                    new Bussines.movimiento().eliminaMovimiento(existe);
+                    status = true;
+                }
+                return Json(status);
             }
-            return Json(status);
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error in eliminar_registro: {ex.Message}");
+                return Json(new { success = false, error = ex.Message });
+            }
         }
 
     }

@@ -24,7 +24,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<cat_torres> FindById(int id)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"SELECT * FROM cat_torres WHERE id=@Id";
 
@@ -33,7 +33,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<IEnumerable<cat_torres>> GetAllTorres()
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"SELECT * FROM cat_torres";
 

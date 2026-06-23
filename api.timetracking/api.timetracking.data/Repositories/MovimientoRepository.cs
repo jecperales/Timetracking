@@ -26,7 +26,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<bool> DeleteMovimiento(int id)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"DELETE FROM movimientos WHERE id=@Id";
 
@@ -37,7 +37,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<IEnumerable<movimientos>> FindAllByDate(int id_usuario, string f1, string f2, int id_proyecto, int id_perfil)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
 
             string sqlUsuario = @"SELECT m.id,m.id_usuario,concat(u.nombre,' ',u.ap_paterno,' ',u.ap_materno) as nombre_usuario, 
@@ -135,7 +135,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<IEnumerable<movimientos>> FindById(int id)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"SELECT * FROM traking.movimientos                     
                         where id_usuario= @Id and date_format(fecha_registro_real,'%Y-%m-%d') = date_format(NOW(),'%Y-%m-%d') ORDER BY id";
@@ -145,7 +145,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<bool> InsertMovimiento(movimientos mov)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"INSERT INTO movimientos 
                             (id_usuario, actividad, fecha_registro, hora_inicio, hora_fin, id_cat_estatus, 
@@ -166,7 +166,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<bool> UpdateMovimiento(movimientos  mov)
         {
-            var db = dbConnection();
+            using var db = dbConnection();
 
             var sql = @"UPDATE movimientos 
                         SET

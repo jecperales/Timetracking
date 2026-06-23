@@ -21,13 +21,32 @@ namespace api.timetracking.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAllTorres()
         {
-            return Ok(await _torresRepository.GetAllTorres());
+            try
+            {
+                return Ok(await _torresRepository.GetAllTorres());
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error retrieving torres.", detail = ex.Message });
+            }
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> FindById(int id)
         {
-            return Ok(await _torresRepository.FindById(id));
+            try
+            {
+                var torre = await _torresRepository.FindById(id);
+                if (torre == null)
+                {
+                    return NotFound(new { message = $"Torre with id {id} was not found." });
+                }
+                return Ok(torre);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error retrieving torre.", detail = ex.Message });
+            }
         }
 
 
