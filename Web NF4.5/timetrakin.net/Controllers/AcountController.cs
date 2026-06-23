@@ -23,7 +23,6 @@ namespace timetrakin.net.Controllers
                 var result = new Bussines.administracion().getUsuario(idUsuario);
                 
                 ViewBag.correo = result.correo;
-                ViewBag.contra = result.contrasena;
                 ViewBag.perfil = Session["nombre_perfil"].ToString();
 
                 return View();

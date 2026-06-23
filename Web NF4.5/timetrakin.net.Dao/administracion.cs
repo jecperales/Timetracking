@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MySql.Data.MySqlClient;
 using timetrakin.net.Entities;
 
 namespace timetrakin.net.Dao
@@ -134,8 +135,8 @@ namespace timetrakin.net.Dao
         {
             using (Dbtimetrakin db = new Dbtimetrakin())
             {
-                string query = "SELECT * FROM traking.cat_actividades where nombre_actividad like '%" + term + "%';";
-                return db.cat_actividades.SqlQuery(query).ToList();
+                string query = "SELECT * FROM traking.cat_actividades where nombre_actividad like @term;";
+                return db.cat_actividades.SqlQuery(query, new MySqlParameter("@term", "%" + term + "%")).ToList();
             }
         }
 
@@ -169,9 +170,9 @@ namespace timetrakin.net.Dao
         {
             using (Dbtimetrakin db=new Dbtimetrakin())
             {
-                string query = @"select * from traking.vista_usuarios where nombre like '%"+term+"%'";
+                string query = @"select * from traking.vista_usuarios where nombre like @term";
 
-                return db.vista_usuarios.SqlQuery(query).ToList();
+                return db.vista_usuarios.SqlQuery(query, new MySqlParameter("@term", "%" + term + "%")).ToList();
             }
         }
 
