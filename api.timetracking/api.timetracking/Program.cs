@@ -12,7 +12,10 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddCors(options => {
     options.AddPolicy("ALLCORS", app => { 
-        app.WithOrigins("*")
+        app.WithOrigins(
+                builder.Configuration.GetSection("AllowedCorsOrigins").Get<string[]>()
+                    ?? new[] { "https://monitor.grupopissa.com.mx" }
+            )
            .AllowAnyHeader() 
            .AllowAnyMethod();    
     });
@@ -32,13 +35,11 @@ builder.Services.AddScoped<IMovimientoRepository, MovimientoRepository>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-//    app.UseSwagger();
-//    app.UseSwaggerUI();
-//}
-app.UseSwagger();
-app.UseSwaggerUI();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.UseHttpsRedirection();
 

@@ -29,10 +29,10 @@ namespace api.timetracking.Controllers
             return Ok(await _usuarioRepository.FindById(id));
         }
 
-        [HttpGet("Auth")]
-        public async Task<IActionResult> Auth(string user, string password)
+        [HttpPost("Auth")]
+        public async Task<IActionResult> Auth([FromBody] AuthRequest request)
         {
-            return Ok(await _usuarioRepository.Auth(user, password));
+            return Ok(await _usuarioRepository.Auth(request.User, request.Password));
         }
 
         [HttpPost]

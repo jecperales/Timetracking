@@ -13,7 +13,7 @@ export class AuthService {
 
   auth(uid: string, pwd: string)
   {
-    return this.http.get(this.urlApi + "Usuario/Auth?user=" + uid + "&password="+ pwd);
+    return this.http.post(this.urlApi + "Usuario/Auth", { user: uid, password: pwd });
   }
 
 }

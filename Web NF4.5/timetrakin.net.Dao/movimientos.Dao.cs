@@ -5,6 +5,7 @@ using System.Data.Entity.Core.Objects;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MySql.Data.MySqlClient;
 using timetrakin.net.Entities;
 
 namespace timetrakin.net.Dao
@@ -32,8 +33,10 @@ namespace timetrakin.net.Dao
 
         public List<muestra_movimientos> buscarMovimientos(string id_usuario, string fecha1, string fecha2, int proyect, int id_perfil)
         {
-            string sql = "";
-            sql = @"SELECT m.id,m.id_usuario,concat(u.nombre,' ',u.ap_paterno,' ',u.ap_materno) as nombre_usuario 
+            var paramFecha1 = new MySqlParameter("@fecha1", fecha1);
+            var paramFecha2 = new MySqlParameter("@fecha2", fecha2);
+
+            string sql = @"SELECT m.id,m.id_usuario,concat(u.nombre,' ',u.ap_paterno,' ',u.ap_materno) as nombre_usuario 
                     ,m.actividad,m.fecha_registro,m.hora_inicio,m.hora_fin,c.nombre,m.id_cat_estatus,c.nombre as nombre_estatus,m.comentarios,m.no_ticket
                     ,m.localidad,ct.nombre as torre,p.nombre as Pais,pr.nombre as proyecto
                     FROM traking.movimientos m
@@ -42,7 +45,7 @@ namespace timetrakin.net.Dao
                     join traking.cat_torres ct on m.id_cat_torres=ct.id
                     join traking.pais p on u.id_pais=p.id
                     join traking.proyecto pr on u.id_proyecto=pr.id
-                    where m.id_usuario in (" + id_usuario+") and  date_format( m.fecha_registro,'%Y-%m-%d') between '"+fecha1+"' and '"+fecha2+"'";
+                    where m.id_usuario in (" + SanitizeIntList(id_usuario) + @") and date_format( m.fecha_registro,'%Y-%m-%d') between @fecha1 and @fecha2";
 
             string sqlReportingAdmin = @"SELECT
                                             m.id,m.id_usuario,concat(u.nombre, ' ', u.ap_paterno, ' ', u.ap_materno) as nombre_usuario,m.actividad,m.fecha_registro,m.hora_inicio,
@@ -55,8 +58,8 @@ namespace timetrakin.net.Dao
                                                 join traking.pais p on u.id_pais = p.id
                                                 join traking.proyecto pr on u.id_proyecto = pr.id
                                             where 
-                                                date_format( m.fecha_registro,'%Y-%m-%d') between '" + fecha1 + "' AND '" + fecha2 + "'" +
-                                                @"AND u.estatus = 1
+                                                date_format( m.fecha_registro,'%Y-%m-%d') between @fecha1 AND @fecha2
+                                                AND u.estatus = 1
                                                 AND pr.nombre = 'Bimbo'                                                
                                         ORDER BY u.nombre, m.fecha_registro DESC;";
 
@@ -71,8 +74,8 @@ namespace timetrakin.net.Dao
                                                 join traking.pais p on u.id_pais = p.id
                                                 join traking.proyecto pr on u.id_proyecto = pr.id
                                             where 
-                                                date_format( m.fecha_registro,'%Y-%m-%d') between '" + fecha1 + "' AND '" + fecha2 + "'" +
-                                                @" AND u.estatus = 1
+                                                date_format( m.fecha_registro,'%Y-%m-%d') between @fecha1 AND @fecha2
+                                                AND u.estatus = 1
                                                 AND pr.nombre = 'Bimbo'
                                                 AND p.nombre in ('Argentina','Paraguay','Chile','Perú')
                                         ORDER BY u.nombre, m.fecha_registro DESC;";
@@ -88,16 +91,18 @@ namespace timetrakin.net.Dao
                                                 join traking.pais p on u.id_pais = p.id
                                                 join traking.proyecto pr on u.id_proyecto = pr.id
                                             where 
-                                                date_format( m.fecha_registro,'%Y-%m-%d') between '" + fecha1 + "' AND '" + fecha2 + "'" +
-                                                @" AND u.estatus = 1
+                                                date_format( m.fecha_registro,'%Y-%m-%d') between @fecha1 AND @fecha2
+                                                AND u.estatus = 1
                                                 AND pr.nombre = 'Bimbo'
                                                 AND p.nombre in ('Colombia','Venezuela','Ecuador')
                                         ORDER BY u.nombre, m.fecha_registro DESC;";
 
+            var parameters = new List<MySqlParameter> { paramFecha1, paramFecha2 };
 
             if (proyect!=0) 
             {
-                sql += " and pr.id="+proyect+"";
+                sql += " and pr.id=@proyect";
+                parameters.Add(new MySqlParameter("@proyect", proyect));
             }
 
             try 
@@ -108,19 +113,17 @@ namespace timetrakin.net.Dao
                     {
                         case 1:
                         case 4:
-                            return db.muestra_movimientos.SqlQuery(sqlReportingAdmin).ToList();
+                            return db.muestra_movimientos.SqlQuery(sqlReportingAdmin, new MySqlParameter("@fecha1", fecha1), new MySqlParameter("@fecha2", fecha2)).ToList();
                             
                         case 5:
-                            return db.muestra_movimientos.SqlQuery(sqlSudamerica1).ToList();
+                            return db.muestra_movimientos.SqlQuery(sqlSudamerica1, new MySqlParameter("@fecha1", fecha1), new MySqlParameter("@fecha2", fecha2)).ToList();
                             
                         case 6:
-                                return db.muestra_movimientos.SqlQuery(sqlSudamerica2).ToList();
+                                return db.muestra_movimientos.SqlQuery(sqlSudamerica2, new MySqlParameter("@fecha1", fecha1), new MySqlParameter("@fecha2", fecha2)).ToList();
                             
                         default:
-                                return db.muestra_movimientos.SqlQuery(sql).ToList();
+                                return db.muestra_movimientos.SqlQuery(sql, parameters.ToArray()).ToList();
                     }
-                 
-                    //return db.muestra_movimientos.SqlQuery(sql).ToList();
                 }
             } 
             catch (Exception e1)
@@ -150,10 +153,11 @@ namespace timetrakin.net.Dao
             using (Dbtimetrakin db=new Dbtimetrakin())
             {
                 string sql = @"SELECT * FROM traking.movimientos
-                             where id_usuario=" + id_usuario + " and date_format( fecha_registro,'%d/%m/%Y')='" + DateTime.Now.ToString("dd/MM/yyyy") + "' ORDER BY id DESC";
+                             where id_usuario=@id_usuario and date_format( fecha_registro,'%d/%m/%Y')=@today ORDER BY id DESC";
 
-
-                return db.movimientos.SqlQuery(sql).Count();
+                return db.movimientos.SqlQuery(sql,
+                    new MySqlParameter("@id_usuario", id_usuario),
+                    new MySqlParameter("@today", DateTime.Now.ToString("dd/MM/yyyy"))).Count();
             }
         }
 
@@ -163,10 +167,26 @@ namespace timetrakin.net.Dao
             using (Dbtimetrakin db = new Dbtimetrakin())
             {
                 string sql = @"SELECT * FROM traking.movimientos
-                             where id_usuario="+id_usuario+" and date_format( fecha_registro_real,'%d/%m/%Y')='"+DateTime.Now.ToString("dd/MM/yyyy")+"' ORDER BY id DESC";
+                             where id_usuario=@id_usuario and date_format( fecha_registro_real,'%d/%m/%Y')=@today ORDER BY id DESC";
 
-                return db.movimientos.SqlQuery(sql).ToList().Skip(pageSize * pageIndex).Take(pageSize).ToList();
+                return db.movimientos.SqlQuery(sql,
+                    new MySqlParameter("@id_usuario", id_usuario),
+                    new MySqlParameter("@today", DateTime.Now.ToString("dd/MM/yyyy"))).ToList().Skip(pageSize * pageIndex).Take(pageSize).ToList();
             }
+        }
+
+        private static string SanitizeIntList(string input)
+        {
+            var ids = input.Split(',');
+            var sanitized = new List<string>();
+            foreach (var id in ids)
+            {
+                if (int.TryParse(id.Trim(), out int parsed))
+                {
+                    sanitized.Add(parsed.ToString());
+                }
+            }
+            return sanitized.Count > 0 ? string.Join(",", sanitized) : "0";
         }
     }
 }
