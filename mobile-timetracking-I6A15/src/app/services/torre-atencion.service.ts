@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { BaseService } from './base.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class TorreAtencionService {
+export class TorreAtencionService extends BaseService {
 
-  urlApi = "https://monitor.grupopissa.com.mx/api-timetracking-revp/api/"
-
-  constructor(private http: HttpClient) { }
-
+  constructor(http: HttpClient) {
+    super(http);
+  }
 
   getTorreAtencion()
-  {    
-    return this.http.get(this.urlApi + "Torres");    
+  {
+    return this.http.get(this.apiUrl + "Torres");
   }
 }

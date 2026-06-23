@@ -1,11 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { InfiniteScrollCustomEvent } from '@ionic/angular';
 import { Router } from '@angular/router';
-import { AlertController } from '@ionic/angular';
 
 import { ActividadesService } from '../services/actividades.service';
 import { TipoAtencionService } from '../services/tipo-atencion.service';
 import { TorreAtencionService } from '../services/torre-atencion.service';
+import { AlertService } from '../shared/services';
+import { Ingeniero } from '../shared/models';
 
 
 @Component({
@@ -39,21 +40,7 @@ export class ActividadesPage implements OnInit {
   tipo_atencion_Arr: any = [];
 
 
-  ingeniero :any = {
-    id: Number,
-    nombre: String,
-    ap_paterno: String,
-    ap_materno: String,
-    correo: String,
-    contrasena: String,
-    fecha_registro: Date,
-    fecha_modificacion: Date,
-    id_proyecto: Number,
-    id_perfil: Number,
-    estatus:Number,
-    telefono: String,
-    id_pais: Number
-  }
+  ingeniero: Ingeniero | undefined;
 
   //MOVIMINETO MODEL
   actividad: any = [];
@@ -67,7 +54,7 @@ export class ActividadesPage implements OnInit {
     { "id": 7, "descripcion": "CONFIGURACION DE EDA" },
     { "id": 8, "descripcion": "CONFIGURACION DE PANTALLAS" },
     { "id": 9, "descripcion": "CONFIGURACION DE BASCULAS" },
-    { "id": 10,"descripcion": "CONFIGURACION DE MOVILES" },
+    { "id": 10,"descripcion": "CONFIGURACION DE MOVILES" },
     { "id": 11,"descripcion": "GARANTIAS" },
     { "id": 12,"descripcion": "SIN ACTIVIDADES ADICIONALES" }
   ];
@@ -94,19 +81,18 @@ export class ActividadesPage implements OnInit {
 
   constructor(
     private router:Router,
-    private alertCtrl: AlertController,
+    private alertService: AlertService,
     private apiAct: ActividadesService,
     private apiAtencion: TipoAtencionService,
     private apiTorres: TorreAtencionService
   ) { 
 
     this.user.name = "Jose Enrique Cruz";
-    this.ingeniero = this.router.getCurrentNavigation()?.extras.state;
+    this.ingeniero = this.router.getCurrentNavigation()?.extras.state as Ingeniero;
     
   }
 
   ngOnInit() {
-    //this.generateItems();
 
     this.fecha_r = this.now.toISOString().substring(0,10);
     this.hora_inicio = "00:00";
@@ -126,7 +112,7 @@ export class ActividadesPage implements OnInit {
     this.actividadInsert.localidad = "";
     this.actividadInsert.fecha_registro_real = this.now.toISOString().substring(0,10);
 
-    this.getActividadTodayByUId(this.ingeniero.id);
+    this.getActividadTodayByUId(this.ingeniero!.id);
     this.getTipoAtencion();
     this.getTorres();
 
@@ -136,27 +122,7 @@ export class ActividadesPage implements OnInit {
     console.log();
   }
 
-  async presentAlert(header:string, subHeader: string, message: string, ) {
-    const alert = await this.alertCtrl.create({
-      backdropDismiss: false,
-      header: header,
-      subHeader: subHeader,
-      message: message,
-      buttons: ['OK'],
-    });
-
-    await alert.present();
-  }
-
-  private generateItems() {
-    // const count = this.items.length + 1;
-    // for (let i = 0; i < 50; i++) {
-    //   this.items.push(`Item ${count + i}`);
-    // }
-  }
-
   onIonInfinite(ev: any) {
-    //this.generateItems();
     setTimeout(() => {
       (ev as InfiniteScrollCustomEvent).target.complete();
     }, 500);
@@ -166,7 +132,7 @@ export class ActividadesPage implements OnInit {
   {
     if(uid == undefined || uid == null)
     {
-      this.presentAlert("UID no válido.", "", "Hubo un error en la consulta de actividades"); 
+      this.alertService.presentAlert("UID no válido.", "", "Hubo un error en la consulta de actividades"); 
       return;           
     }
 
@@ -176,12 +142,12 @@ export class ActividadesPage implements OnInit {
           this.actividad = res;              
         }
         else{
-          this.presentAlert("Alert","","No hay actividades registradas el día de hoy");
+          this.alertService.presentAlert("Alert","","No hay actividades registradas el día de hoy");
         }
 
       },
       error: (err) =>{
-        this.presentAlert("Error.","", "Hubo un error al obtener tus actividades. Si los problemas persisten contacta a tu administrador");
+        this.alertService.presentAlert("Error.","", "Hubo un error al obtener tus actividades. Si los problemas persisten contacta a tu administrador");
       },
       complete: () =>{
         console.log("Complete Get actividades");
@@ -197,11 +163,11 @@ export class ActividadesPage implements OnInit {
           this.tipo_atencion_Arr = res;
         }
         else{
-          this.presentAlert("Info","","No hay records en el catalogo de atención")
+          this.alertService.presentAlert("Info","","No hay records en el catalogo de atención")
         }
       },
       error: (err) => {
-        this.presentAlert("Error Exception","","Ocurrió un error al obetener el catálogo de atencion.");
+        this.alertService.presentAlert("Error Exception","","Ocurrió un error al obetener el catálogo de atencion.");
         console.log(err);
       },
       complete: () => {
@@ -218,11 +184,11 @@ export class ActividadesPage implements OnInit {
           this.torre_atencion_Arr = res;
         }
         else{
-          this.presentAlert("Info","","No hay records en el catálogo de torres de atención");
+          this.alertService.presentAlert("Info","","No hay records en el catálogo de torres de atención");
         }
       },
       error: (err) => {
-        this.presentAlert("Error Exception","","Ocurrió un error al obetener el catálogo de torres de atención");
+        this.alertService.presentAlert("Error Exception","","Ocurrió un error al obetener el catálogo de torres de atención");
       },
       complete: () => {
         console.log("Complete getTorreAtencion");
@@ -237,7 +203,7 @@ export class ActividadesPage implements OnInit {
       if(this.ValidaDatos())
       {
         this.actividadInsert.id = 0;
-        this.actividadInsert.id_usuario = this.ingeniero.id;
+        this.actividadInsert.id_usuario = this.ingeniero!.id;
         this.actividadInsert.actividad = this.activity;
         this.actividadInsert.fecha_registro = this.fecha_r;
         this.actividadInsert.hora_inicio = this.hora_inicio;
@@ -253,19 +219,19 @@ export class ActividadesPage implements OnInit {
         this.apiAct.postActividad(this.actividadInsert).subscribe({
           next: (res) => {
             if(res){
-              this.presentAlert("Insertar","","La nueva actividad se ha registrado con éxito.");
+              this.alertService.presentAlert("Insertar","","La nueva actividad se ha registrado con éxito.");
             }
             else{
-              this.presentAlert("Insertar","Intenta de nuevo.","Hubo un problema al registar la actividad. Si los problemas presisten consulte a su administrador.");
+              this.alertService.presentAlert("Insertar","Intenta de nuevo.","Hubo un problema al registar la actividad. Si los problemas presisten consulte a su administrador.");
             }
           },
           error: (err) => {
-            this.presentAlert("Error Exception","","Hubo un error desconocido. Favor de consultar a su administrador");
+            this.alertService.presentAlert("Error Exception","","Hubo un error desconocido. Favor de consultar a su administrador");
             console.log(err);
           },
           complete: () => {
             this.Limpiar();
-            this.getActividadTodayByUId(this.ingeniero.id);
+            this.getActividadTodayByUId(this.ingeniero!.id);
           }
         });
       }
@@ -291,24 +257,23 @@ export class ActividadesPage implements OnInit {
           console.log("Actividad actualizada...");
           console.log(this.actividadInsert);
 
-          //ACTUALIZAMOS LA ACTIVIDAD Y OBTENEMOS LAS ACTIVIDADES ACTUALIZADAS
           this.apiAct.updateActividad(this.actividadInsert).subscribe({
             next: (res) => {
               if(res)
               {
-                this.presentAlert("Actualizar","","La activiad fue actualizada correctamente");
+                this.alertService.presentAlert("Actualizar","","La activiad fue actualizada correctamente");
               }
               else
               {
-                this.presentAlert("Actualizar","","Hubo un problema al actualizar la actividad. Intente de nuevo. Si los problemas persisten consulte a su administrador");
+                this.alertService.presentAlert("Actualizar","","Hubo un problema al actualizar la actividad. Intente de nuevo. Si los problemas persisten consulte a su administrador");
               }
             },
             error: (err) => {
-              this.presentAlert("Exception Error","","Hubo un error desconocido. Si los problemas persisten consulte a su administrador");
+              this.alertService.presentAlert("Exception Error","","Hubo un error desconocido. Si los problemas persisten consulte a su administrador");
             },
             complete: () => {
               this.Limpiar();
-              this.getActividadTodayByUId(this.ingeniero.id);
+              this.getActividadTodayByUId(this.ingeniero!.id);
             }
           });          
         }
@@ -316,7 +281,7 @@ export class ActividadesPage implements OnInit {
       }
       else
       {
-        this.presentAlert("Actualizar datos","","No hay cambios que actualizar");
+        this.alertService.presentAlert("Actualizar datos","","No hay cambios que actualizar");
       }
     }
   }
@@ -326,14 +291,14 @@ export class ActividadesPage implements OnInit {
     
     if(this.activity == "" || this.activity == undefined)
     {
-      this.presentAlert("Datos no válidos","","La actividad no puede estar vacía.");
+      this.alertService.presentAlert("Datos no válidos","","La actividad no puede estar vacía.");
       return false;
     }
 
     if(this.fecha_r == "" || this.fecha_r == undefined)
     {
       console.log(this.fecha_r);
-      this.presentAlert("Datos no válidos","","La fecha no puede estar vacía.");
+      this.alertService.presentAlert("Datos no válidos","","La fecha no puede estar vacía.");
       return false;
     }
 
@@ -341,17 +306,14 @@ export class ActividadesPage implements OnInit {
     {
       console.log("Hora Inicio");
       console.log(this.hora_inicio);
-      this.presentAlert("Datos no válidos","","La hora de inicio no puede estar vacía.");      
+      this.alertService.presentAlert("Datos no válidos","","La hora de inicio no puede estar vacía.");      
       return false;
     }
     else
     {
       if(this.hora_inicio > this.hora_fin)
       {
-        // console.log("Hora Inicio > Hora Fin");
-        // console.log(this.hora_inicio);
-        // console.log(this.hora_fin);
-        this.presentAlert("Validacion de datos","","La hora de inicio no puede ser mayor a la hora de fin");
+        this.alertService.presentAlert("Validacion de datos","","La hora de inicio no puede ser mayor a la hora de fin");
         return false;
       }
     }
@@ -360,42 +322,39 @@ export class ActividadesPage implements OnInit {
     {      
       console.log("Hora fin");
       console.log(this.hora_fin);
-      this.presentAlert("Datos no válidos","","La hora de fin no puede estar vacía.");
+      this.alertService.presentAlert("Datos no válidos","","La hora de fin no puede estar vacía.");
       return false;
     }
     else
     {
       if(this.hora_fin < this.hora_inicio)
       {
-        // console.log("Hora fin > Hora inicio");
-        // console.log(this.hora_fin);
-        // console.log(this.hora_inicio);
-        this.presentAlert("Validacion de datos","","La hora de fin no puede ser menor a la hora de inicio");
+        this.alertService.presentAlert("Validacion de datos","","La hora de fin no puede ser menor a la hora de inicio");
         return false;
       }
     }
     
     if(this.torre_atencion == "" || this.torre_atencion == undefined)
     {
-      this.presentAlert("Datos no válidos","","La torre de atención no puede estar vacía.");
+      this.alertService.presentAlert("Datos no válidos","","La torre de atención no puede estar vacía.");
       return false;
     }
 
     if(this.tipo_atencion == "" || this.tipo_atencion == undefined)
     {
-      this.presentAlert("Datos no válidos","","El tipo de atención no puede estar vacío.");
+      this.alertService.presentAlert("Datos no válidos","","El tipo de atención no puede estar vacío.");
       return false;
     }
 
     if(this.localidad == "" || this.localidad == undefined)
     {
-      this.presentAlert("Datos no válidos","","La localidad no puede estar vacía.");
+      this.alertService.presentAlert("Datos no válidos","","La localidad no puede estar vacía.");
       return false;
     }
 
     if(this.comentarios == "" || this.comentarios == undefined)
     {
-      this.presentAlert("Datos no válidos","","Los comentarios no pueden estar vacíos.");
+      this.alertService.presentAlert("Datos no válidos","","Los comentarios no pueden estar vacíos.");
       return false;
     }
 
@@ -424,7 +383,6 @@ export class ActividadesPage implements OnInit {
 
   Limpiar()
   {
-    //CLEAR FORM VARIABLES
     this.activity = "";
     this.fecha_r = this.now.toISOString().substring(0,10);
     this.hora_inicio = "00:00";
@@ -434,12 +392,8 @@ export class ActividadesPage implements OnInit {
     this.localidad = "";
     this.comentarios = "";
 
-    
-
     this.saveUpdateValue = "Guardar";
 
-
-    //CLEAR THE OBJETC TO BE INSERTED
     this.actividadInsert.id = 0;
     this.actividadInsert.id_usuario = 0;
     this.actividadInsert.actividad = "";
@@ -460,10 +414,8 @@ export class ActividadesPage implements OnInit {
     console.log("Editando..");
     console.log(act);
 
-    //Cambiamos el action a Update
     this.saveUpdateValue = "Actualizar";
 
-    //CLEAR FORM VARIABLES
     this.activity = "";
     this.fecha_r = this.now.toISOString();
     this.hora_inicio = "00:00";
@@ -473,13 +425,12 @@ export class ActividadesPage implements OnInit {
     this.localidad = "";
     this.comentarios = "";
 
-    //FILL FORM VARIABLES
     this.activity = act.actividad;
     this.fecha_r = act.fecha_registro.substring(0,10);
     this.hora_inicio = act.hora_inicio;
     this.hora_fin = act.hora_fin;
-    this.torre_atencion = this.torre_atencion_Arr[this.torre_atencion_Arr.findIndex((item: { id: any; }) => item.id === act.id_cat_torres)]; //this.torre_atencion_Arr[0]; 
-    this.tipo_atencion = this.tipo_atencion_Arr[this.tipo_atencion_Arr.findIndex((item: {id: any; }) => item.id === act.id_tipo_atencion)]; //this.tipo_atencion_Arr[0];
+    this.torre_atencion = this.torre_atencion_Arr[this.torre_atencion_Arr.findIndex((item: { id: any; }) => item.id === act.id_cat_torres)];
+    this.tipo_atencion = this.tipo_atencion_Arr[this.tipo_atencion_Arr.findIndex((item: {id: any; }) => item.id === act.id_tipo_atencion)];
     this.localidad = act.localidad;
     this.comentarios = act.comentarios;
 
@@ -488,34 +439,33 @@ export class ActividadesPage implements OnInit {
   }
 
   Eliminar(act: any){
-    this.apiAct.deleteAcividad(act.id).subscribe({
+    this.apiAct.deleteActividad(act.id).subscribe({
       next: (res) => {
         if(res){
-          this.presentAlert("Eliminar","","La ctividad ha sido eliminada con éxito");
+          this.alertService.presentAlert("Eliminar","","La ctividad ha sido eliminada con éxito");
         }
         else
         {
-          this.presentAlert("Eliminar","","Hubo un problema al eliminar la actividad");
+          this.alertService.presentAlert("Eliminar","","Hubo un problema al eliminar la actividad");
         }
       },
       error: (err) => {
-        this.presentAlert("Error Exception","Error desconocido","Hubo un error. Si persisten los problemas contacte a su administrador");
+        this.alertService.presentAlert("Error Exception","Error desconocido","Hubo un error. Si persisten los problemas contacte a su administrador");
       },
       complete: () => {
         this.Limpiar();
-        this.getActividadTodayByUId(this.ingeniero.id);
+        this.getActividadTodayByUId(this.ingeniero!.id);
       }
     });
   }
 
   isWithNoActivity(){
-    //console.log(this.actDpDwValue);
     if(this.actDpDwValue.id == 12)
     {
       this.hora_inicio = "00:00";
       this.hora_fin = "00:05";
-      this.torre_atencion = this.torre_atencion_Arr[this.torre_atencion_Arr.findIndex((item: { id: any; }) => item.id == 2)]; //Usuario Bimbo 
-      this.tipo_atencion = this.tipo_atencion_Arr[this.tipo_atencion_Arr.findIndex((item: {id: any; }) => item.id == 1)]; //Presencial
+      this.torre_atencion = this.torre_atencion_Arr[this.torre_atencion_Arr.findIndex((item: { id: any; }) => item.id == 2)];
+      this.tipo_atencion = this.tipo_atencion_Arr[this.tipo_atencion_Arr.findIndex((item: {id: any; }) => item.id == 1)];
       this.localidad = "En sitio";
       this.comentarios = "El dia de hoy se atendieron puros tickets";
 

@@ -1,6 +1,5 @@
-﻿using api.timetracking.models;
+using api.timetracking.models;
 using Dapper;
-using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,24 +8,27 @@ using System.Threading.Tasks;
 
 namespace api.timetracking.data.Repositories
 {
-    public class MovimientoRepository : IMovimientoRepository
+    public class MovimientoRepository : BaseRepository, IMovimientoRepository
     {
-        private readonly MySQLConfiguration _connectionString;
-
-        public MovimientoRepository(MySQLConfiguration connectionString)
+        public MovimientoRepository(MySQLConfiguration connectionString) : base(connectionString)
         {
-            _connectionString = connectionString;
-        }
-        protected MySqlConnection dbConnection()
-        {
-            return new MySqlConnection(_connectionString.ConnectionString);
         }
 
-
+        private const string BaseMovimientosQuery = @"SELECT
+            m.id,m.id_usuario,concat(u.nombre, ' ', u.ap_paterno, ' ', u.ap_materno) as nombre_usuario,
+            m.actividad,m.fecha_registro,m.hora_inicio,m.hora_fin,c.nombre,m.id_cat_estatus,
+            c.nombre as nombre_estatus,m.comentarios,m.no_ticket,m.localidad,ct.nombre as torre,
+            p.nombre as Pais,pr.nombre as proyecto
+            FROM traking.movimientos m
+                join traking.usuarios u on m.id_usuario = u.id
+                join traking.cat_estatus c on m.id_cat_estatus = c.id
+                join traking.cat_torres ct on m.id_cat_torres = ct.id
+                join traking.pais p on u.id_pais = p.id
+                join traking.proyecto pr on u.id_proyecto = pr.id";
 
         public async Task<bool> DeleteMovimiento(int id)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"DELETE FROM movimientos WHERE id=@Id";
 
@@ -37,69 +39,33 @@ namespace api.timetracking.data.Repositories
 
         public async Task<IEnumerable<movimientos>> FindAllByDate(int id_usuario, string f1, string f2, int id_proyecto, int id_perfil)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
+            string sqlUsuario = BaseMovimientosQuery + @"
+                    where m.id_usuario in (@Id) and date_format(m.fecha_registro,'%Y-%m-%d') between @f1 and @f2";
 
-            string sqlUsuario = @"SELECT m.id,m.id_usuario,concat(u.nombre,' ',u.ap_paterno,' ',u.ap_materno) as nombre_usuario, 
-                    m.actividad,m.fecha_registro,m.hora_inicio,m.hora_fin,c.nombre,m.id_cat_estatus,c.nombre as nombre_estatus,m.comentarios,m.no_ticket,
-                    m.localidad,ct.nombre as torre,p.nombre as Pais,pr.nombre as proyecto
-                    FROM traking.movimientos m
-                    join traking.usuarios u on m.id_usuario=u.id
-                    join traking.cat_estatus c on m.id_cat_estatus=c.id
-                    join traking.cat_torres ct on m.id_cat_torres=ct.id
-                    join traking.pais p on u.id_pais=p.id
-                    join traking.proyecto pr on u.id_proyecto=pr.id
-                    where m.id_usuario in (@Id) and  date_format( m.fecha_registro,'%Y-%m-%d') between @f1 and @f2";
+            string sqlReportingAdmin = BaseMovimientosQuery + @"
+                    where 
+                        date_format(m.fecha_registro,'%Y-%m-%d') between @f1 AND @f2
+                        AND u.estatus = 1
+                        AND pr.nombre = 'Bimbo'                                                
+                    ORDER BY u.nombre, m.fecha_registro DESC;";
 
-            string sqlReportingAdmin = @"SELECT
-                                            m.id,m.id_usuario,concat(u.nombre, ' ', u.ap_paterno, ' ', u.ap_materno) as nombre_usuario,m.actividad,m.fecha_registro,m.hora_inicio,
-                                            m.hora_fin,c.nombre,m.id_cat_estatus,c.nombre as nombre_estatus,m.comentarios,m.no_ticket,m.localidad,ct.nombre as torre,p.nombre as Pais,
-                                            pr.nombre as proyecto
-                                            FROM traking.movimientos m
-                                                join traking.usuarios u on m.id_usuario = u.id
-                                                join traking.cat_estatus c on m.id_cat_estatus = c.id
-                                                join traking.cat_torres ct on m.id_cat_torres = ct.id
-                                                join traking.pais p on u.id_pais = p.id
-                                                join traking.proyecto pr on u.id_proyecto = pr.id
-                                            where 
-                                                date_format( m.fecha_registro,'%Y-%m-%d') between @f1 AND @f2
-                                                AND u.estatus = 1
-                                                AND pr.nombre = 'Bimbo'                                                
-                                        ORDER BY u.nombre, m.fecha_registro DESC;";
+            string sqlSudamerica1 = BaseMovimientosQuery + @"
+                    where 
+                        date_format(m.fecha_registro,'%Y-%m-%d') between @f1 AND @f2
+                        AND u.estatus = 1
+                        AND pr.nombre = 'Bimbo'
+                        AND p.nombre in ('Argentina','Paraguay','Chile','Perú')
+                    ORDER BY u.nombre, m.fecha_registro DESC;";
 
-            string sqlSudamerica1 = @"SELECT
-                                            m.id,m.id_usuario,concat(u.nombre, ' ', u.ap_paterno, ' ', u.ap_materno) as nombre_usuario,m.actividad,m.fecha_registro,m.hora_inicio,
-                                            m.hora_fin,c.nombre,m.id_cat_estatus,c.nombre as nombre_estatus,m.comentarios,m.no_ticket,m.localidad,ct.nombre as torre,p.nombre as Pais,
-                                            pr.nombre as proyecto
-                                            FROM traking.movimientos m
-                                                join traking.usuarios u on m.id_usuario = u.id
-                                                join traking.cat_estatus c on m.id_cat_estatus = c.id
-                                                join traking.cat_torres ct on m.id_cat_torres = ct.id
-                                                join traking.pais p on u.id_pais = p.id
-                                                join traking.proyecto pr on u.id_proyecto = pr.id
-                                            where 
-                                                date_format( m.fecha_registro,'%Y-%m-%d') between @f1 AND @f2
-                                                AND u.estatus = 1
-                                                AND pr.nombre = 'Bimbo'
-                                                AND p.nombre in ('Argentina','Paraguay','Chile','Perú')
-                                        ORDER BY u.nombre, m.fecha_registro DESC;";
-
-            string sqlSudamerica2 = @"SELECT
-                                            m.id,m.id_usuario,concat(u.nombre, ' ', u.ap_paterno, ' ', u.ap_materno) as nombre_usuario,m.actividad,m.fecha_registro,m.hora_inicio,
-                                            m.hora_fin,c.nombre,m.id_cat_estatus,c.nombre as nombre_estatus,m.comentarios,m.no_ticket,m.localidad,ct.nombre as torre,p.nombre as Pais,
-                                            pr.nombre as proyecto
-                                            FROM traking.movimientos m
-                                                join traking.usuarios u on m.id_usuario = u.id
-                                                join traking.cat_estatus c on m.id_cat_estatus = c.id
-                                                join traking.cat_torres ct on m.id_cat_torres = ct.id
-                                                join traking.pais p on u.id_pais = p.id
-                                                join traking.proyecto pr on u.id_proyecto = pr.id
-                                            where 
-                                                date_format( m.fecha_registro,'%Y-%m-%d') between @f1 AND @f2
-                                                AND u.estatus = 1
-                                                AND pr.nombre = 'Bimbo'
-                                                AND p.nombre in ('Colombia','Venezuela','Ecuador')
-                                        ORDER BY u.nombre, m.fecha_registro DESC;";
+            string sqlSudamerica2 = BaseMovimientosQuery + @"
+                    where 
+                        date_format(m.fecha_registro,'%Y-%m-%d') between @f1 AND @f2
+                        AND u.estatus = 1
+                        AND pr.nombre = 'Bimbo'
+                        AND p.nombre in ('Colombia','Venezuela','Ecuador')
+                    ORDER BY u.nombre, m.fecha_registro DESC;";
 
             if (id_proyecto != 0)
             {
@@ -135,7 +101,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<IEnumerable<movimientos>> FindById(int id)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"SELECT * FROM traking.movimientos                     
                         where id_usuario= @Id and date_format(fecha_registro_real,'%Y-%m-%d') = date_format(NOW(),'%Y-%m-%d') ORDER BY id";
@@ -145,7 +111,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<bool> InsertMovimiento(movimientos mov)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"INSERT INTO movimientos 
                             (id_usuario, actividad, fecha_registro, hora_inicio, hora_fin, id_cat_estatus, 
@@ -166,7 +132,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<bool> UpdateMovimiento(movimientos  mov)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"UPDATE movimientos 
                         SET

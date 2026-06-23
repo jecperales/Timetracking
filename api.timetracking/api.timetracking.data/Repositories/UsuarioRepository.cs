@@ -1,6 +1,5 @@
-﻿using api.timetracking.models;
+using api.timetracking.models;
 using Dapper;
-using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,23 +8,15 @@ using System.Threading.Tasks;
 
 namespace api.timetracking.data.Repositories
 {
-    public class UsuarioRepository : IUsuarioRepository
+    public class UsuarioRepository : BaseRepository, IUsuarioRepository
     {
-        private readonly MySQLConfiguration _connectionString;
-
-        public UsuarioRepository(MySQLConfiguration connectionString)
+        public UsuarioRepository(MySQLConfiguration connectionString) : base(connectionString)
         {
-            _connectionString = connectionString;
-        }
-
-        protected MySqlConnection dbConnection()
-        {
-            return new MySqlConnection(_connectionString.ConnectionString);
         }
 
         public async Task<bool> DeleteUsuario(Usuario usuario)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"DELETE FROM usuarios WHERE id=@Id";
 
@@ -36,7 +27,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<Usuario> FindById(int id)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"SELECT * FROM usuarios WHERE id=@Id";
 
@@ -45,7 +36,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<Usuario> Auth(string user, string password)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = "SELECT * FROM usuarios WHERE correo = @Uid AND contrasena = @Pwd";
 
@@ -59,7 +50,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<IEnumerable<Usuario>> GetAllUsuarios()
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"SELECT * FROM usuarios";
 
@@ -68,7 +59,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<bool> InsertUsuario(Usuario user)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"INSERT INTO usuarios 
                             (nombre, ap_paterno, ap_materno, correo, contrasena, fecha_registro, fecha_modificacion, 
@@ -97,7 +88,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<bool> UpdateUsuario(Usuario user)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"UPDATE usuarios 
                         SET

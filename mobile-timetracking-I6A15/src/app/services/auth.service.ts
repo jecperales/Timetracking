@@ -1,19 +1,19 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http'
+import { HttpClient } from '@angular/common/http';
+import { BaseService } from './base.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class AuthService {
+export class AuthService extends BaseService {
 
-  urlApi = "https://monitor.grupopissa.com.mx/api-timetracking-revp/api/"
-
-
-  constructor(public http:HttpClient) { }
+  constructor(http: HttpClient) {
+    super(http);
+  }
 
   auth(uid: string, pwd: string)
   {
-    return this.http.get(this.urlApi + "Usuario/Auth?user=" + uid + "&password="+ pwd);
+    return this.http.get(this.apiUrl + "Usuario/Auth?user=" + uid + "&password="+ pwd);
   }
 
 }
