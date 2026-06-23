@@ -136,6 +136,7 @@ export class HistorialPage implements OnInit {
         }
       },
       error: (err) => {
+        console.error("Delete historial error:", err);
         this.presentAlert("Error Exception","Error desconocido","Hubo un error. Si persisten los problemas contacte a su administrador");
       },
       complete: () => {

@@ -20,19 +20,49 @@ namespace api.timetracking.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAllUsers()
         {
-            return Ok(await _usuarioRepository.GetAllUsuarios());
+            try
+            {
+                return Ok(await _usuarioRepository.GetAllUsuarios());
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error retrieving users.", detail = ex.Message });
+            }
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> FindById(int id)
         {
-            return Ok(await _usuarioRepository.FindById(id));
+            try
+            {
+                var usuario = await _usuarioRepository.FindById(id);
+                if (usuario == null)
+                {
+                    return NotFound(new { message = $"User with id {id} was not found." });
+                }
+                return Ok(usuario);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error retrieving user.", detail = ex.Message });
+            }
         }
 
         [HttpGet("Auth")]
         public async Task<IActionResult> Auth(string user, string password)
         {
-            return Ok(await _usuarioRepository.Auth(user, password));
+            try
+            {
+                if (string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(password))
+                {
+                    return BadRequest(new { message = "User and password are required." });
+                }
+                return Ok(await _usuarioRepository.Auth(user, password));
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error during authentication.", detail = ex.Message });
+            }
         }
 
         [HttpPost]
@@ -48,10 +78,15 @@ namespace api.timetracking.Controllers
                 return BadRequest(ModelState);
             }
 
-            var created = await _usuarioRepository.InsertUsuario(usuario);
-
-            return Created("Created", created);
-        
+            try
+            {
+                var created = await _usuarioRepository.InsertUsuario(usuario);
+                return Created("Created", created);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error creating user.", detail = ex.Message });
+            }
         }
 
         [HttpPut]
@@ -67,19 +102,29 @@ namespace api.timetracking.Controllers
                 return BadRequest(ModelState);
             }
 
-            await _usuarioRepository.UpdateUsuario(usuario);
-
-            return NoContent();
-
+            try
+            {
+                await _usuarioRepository.UpdateUsuario(usuario);
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error updating user.", detail = ex.Message });
+            }
         }
 
         [HttpDelete]
         public async Task<IActionResult> DeleteUsuario(Usuario usuario)
         {
-            await _usuarioRepository.DeleteUsuario(new Usuario { id = usuario.id });
-
-            return NoContent();
-
+            try
+            {
+                await _usuarioRepository.DeleteUsuario(new Usuario { id = usuario.id });
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Error deleting user.", detail = ex.Message });
+            }
         }
 
 

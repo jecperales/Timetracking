@@ -123,9 +123,10 @@ namespace timetrakin.net.Dao
                     //return db.muestra_movimientos.SqlQuery(sql).ToList();
                 }
             } 
-            catch (Exception e1)
+            catch (Exception ex)
             {
-                return null;
+                System.Diagnostics.Debug.WriteLine($"Error in buscarMovimientos: {ex.Message}");
+                throw;
             }
            
         }
@@ -141,7 +142,11 @@ namespace timetrakin.net.Dao
                     db.SaveChanges();
                     stauts = true;
                 }
-            } catch (Exception e1) { }
+            } catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error in eliminaMovimiento: {ex.Message}");
+                throw;
+            }
             return stauts;
         }
 

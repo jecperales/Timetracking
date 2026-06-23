@@ -36,22 +36,30 @@ namespace timetrakin.net.Controllers
 
         public ActionResult actualizaDatos(string correo,string psw)
         {
-            int idUsuario = int.Parse(Session["id"].ToString());
-            var existe = new Bussines.administracion().getUsuario(idUsuario);
-            existe.correo = existe.correo != correo ? correo : existe.correo;
-            existe.contrasena = existe.contrasena != psw ? psw : existe.contrasena;
-
-            var resul= new Bussines.administracion().registra_usuarios(existe);
-            if (resul.id!=0)
+            if (Session["id"] == null)
             {
-                // se elimina el token
-                // es espera confimracion de liberacion por parte de app movil
-                //new Bussines.administracion().eliminaToken(resul.id);
-
-                return Json(true);
+                return RedirectToAction("Index", "Acount");
             }
-            else { return Json(false); }
-            
+
+            try
+            {
+                int idUsuario = int.Parse(Session["id"].ToString());
+                var existe = new Bussines.administracion().getUsuario(idUsuario);
+                existe.correo = existe.correo != correo ? correo : existe.correo;
+                existe.contrasena = existe.contrasena != psw ? psw : existe.contrasena;
+
+                var resul= new Bussines.administracion().registra_usuarios(existe);
+                if (resul.id!=0)
+                {
+                    return Json(true);
+                }
+                else { return Json(false); }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error in actualizaDatos: {ex.Message}");
+                return Json(new { success = false, error = ex.Message });
+            }
         }
 
         public ActionResult login(string usuario,string psw)

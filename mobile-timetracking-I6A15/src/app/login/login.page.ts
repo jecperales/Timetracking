@@ -80,12 +80,10 @@ export class LoginPage implements OnInit {
           }    
         },
         error: (err) => {
-          console.log("Error: ");
-          console.error(err);
+          console.error("Login error:", err);
+          this.presentAlert("Error de conexión", "", "No se pudo conectar con el servidor. Verifique su conexión e intente de nuevo.");
         },
         complete: () => {
-          console.info("Complete");
-          
         }
       }
     );

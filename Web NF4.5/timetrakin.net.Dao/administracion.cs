@@ -80,13 +80,21 @@ namespace timetrakin.net.Dao
                 using (Dbtimetrakin db = new Dbtimetrakin())
                 {
                     token t = db.token.Where(x=>x.id_usuario==id).FirstOrDefault();
+                    if (t == null)
+                    {
+                        return false;
+                    }
 
                     db.token.Attach(t);
                     db.token.Remove(t);
                     db.SaveChanges();
                 }
                 status = true;
-            } catch (Exception e1) { }
+            } catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error in eliminaToken: {ex.Message}");
+                throw;
+            }
             
             return status;
         }
