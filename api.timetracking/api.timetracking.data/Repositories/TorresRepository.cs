@@ -1,6 +1,5 @@
-﻿using api.timetracking.models;
+using api.timetracking.models;
 using Dapper;
-using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,22 +8,15 @@ using System.Threading.Tasks;
 
 namespace api.timetracking.data.Repositories
 {
-    public class TorresRepository : ITorresRepository
+    public class TorresRepository : BaseRepository, ITorresRepository
     {
-        private readonly MySQLConfiguration _connectionString;
-
-        public TorresRepository(MySQLConfiguration connectionString)
+        public TorresRepository(MySQLConfiguration connectionString) : base(connectionString)
         {
-            _connectionString = connectionString;
-        }
-        protected MySqlConnection dbConnection()
-        {
-            return new MySqlConnection(_connectionString.ConnectionString);
         }
 
         public async Task<cat_torres> FindById(int id)
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"SELECT * FROM cat_torres WHERE id=@Id";
 
@@ -33,7 +25,7 @@ namespace api.timetracking.data.Repositories
 
         public async Task<IEnumerable<cat_torres>> GetAllTorres()
         {
-            var db = dbConnection();
+            var db = DbConnection();
 
             var sql = @"SELECT * FROM cat_torres";
 

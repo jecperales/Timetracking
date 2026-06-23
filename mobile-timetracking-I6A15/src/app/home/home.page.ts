@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Ingeniero } from '../shared/models';
 
 @Component({
   selector: 'app-home',
@@ -8,26 +9,11 @@ import { Router } from '@angular/router';
 })
 export class HomePage implements OnInit {
 
-  ingeniero: any = {
-    id: Number,
-    nombre: String,
-    ap_paterno: String,
-    ap_materno: String,
-    correo: String,
-    contrasena: String,
-    fecha_registro: Date,
-    fecha_modificacion: Date,
-    id_proyecto: Number,
-    id_perfil: Number,
-    estatus:Number,
-    telefono: String,
-    id_pais: Number
-  }
-
+  ingeniero: Ingeniero | undefined;
 
   constructor(private router:Router) {
 
-    this.ingeniero = this.router.getCurrentNavigation()?.extras.state;
+    this.ingeniero = this.router.getCurrentNavigation()?.extras.state as Ingeniero;
 
     console.log("Home Values");
     console.log(this.ingeniero);
